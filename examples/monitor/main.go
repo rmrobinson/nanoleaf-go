@@ -21,7 +21,7 @@ func main() {
 
 	client := sse.NewClient("http://" + *host + ":" + strconv.Itoa(*port) + "/api/v1/" + *apiKey + "/events?id=1,3")
 
-	client.SubscribeRaw(func(msg *sse.Event) {
+	err := client.SubscribeRaw(func(msg *sse.Event) {
 		id, err := strconv.Atoi(string(msg.ID))
 		if err != nil {
 			fmt.Printf("error converting ID to string: %s\n", err.Error())
@@ -40,5 +40,7 @@ func main() {
 
 		spew.Dump(update)
 	})
-
+	if err != nil {
+		fmt.Printf("error subscribing to events: %s\n", err.Error())
+	}
 }

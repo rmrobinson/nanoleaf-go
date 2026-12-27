@@ -66,18 +66,19 @@ func (c *Client) CreateAPIKey(ctx context.Context) (string, error) {
 		AuthToken string `json:"auth_token"`
 	}
 
-	if resp.StatusCode == 200 {
+	switch resp.StatusCode {
+	case 200:
 		err = json.NewDecoder(resp.Body).Decode(&nanoleafResp)
 		if err != nil {
 			return "", err
 		}
 
 		return nanoleafResp.AuthToken, nil
-	} else if resp.StatusCode == 401 {
+	case 401:
 		return "", ErrUnauthorized
-	} else if resp.StatusCode == 403 {
+	case 403:
 		return "", ErrForbidden
-	} else if resp.StatusCode == 422 {
+	case 422:
 		return "", ErrBadRequest
 	}
 
@@ -99,9 +100,10 @@ func (c *Client) DeleteAPIKey(ctx context.Context, keyToDelete string) error {
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode == 204 {
+	switch resp.StatusCode {
+	case 204:
 		return nil
-	} else if resp.StatusCode == 401 {
+	case 401:
 		return ErrUnauthorized
 	}
 
@@ -122,15 +124,16 @@ func (c *Client) get(ctx context.Context, path string, respType interface{}) err
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode == 200 {
+	switch resp.StatusCode {
+	case 200:
 		return json.NewDecoder(resp.Body).Decode(respType)
-	} else if resp.StatusCode == 400 {
+	case 400:
 		return ErrBadRequest
-	} else if resp.StatusCode == 401 {
+	case 401:
 		return ErrUnauthorized
-	} else if resp.StatusCode == 404 {
+	case 404:
 		return ErrNotFound
-	} else if resp.StatusCode == 429 {
+	case 429:
 		return ErrTooManyRequests
 	}
 
@@ -156,19 +159,20 @@ func (c *Client) put(ctx context.Context, path string, reqType interface{}, resp
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode == 200 {
+	switch resp.StatusCode {
+	case 200:
 		return json.NewDecoder(resp.Body).Decode(respType)
-	} else if resp.StatusCode == 204 {
+	case 204:
 		return nil
-	} else if resp.StatusCode == 400 {
+	case 400:
 		return ErrBadRequest
-	} else if resp.StatusCode == 401 {
+	case 401:
 		return ErrUnauthorized
-	} else if resp.StatusCode == 404 {
+	case 404:
 		return ErrNotFound
-	} else if resp.StatusCode == 422 {
+	case 422:
 		return ErrBadRequest
-	} else if resp.StatusCode == 429 {
+	case 429:
 		return ErrTooManyRequests
 	}
 
